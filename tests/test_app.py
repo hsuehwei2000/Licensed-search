@@ -76,6 +76,13 @@ class AppTests(unittest.TestCase):
             },
         )
 
+    def test_root_serves_frontend_index(self):
+        with TestClient(backend_app.app) as client:
+            response = client.get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Licensed AI Search", response.text)
+
     def test_model_validation_still_applies(self):
         with TestClient(backend_app.app) as client:
             response = client.post("/api/search", json={"query": "hello", "model": "wrong-model"})

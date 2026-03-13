@@ -26,7 +26,7 @@ licensed-ai-search-sea-lion/
 +-- README.md
 ```
 
-## Backend setup
+## Local setup
 
 ```powershell
 cd backend
@@ -37,7 +37,7 @@ $env:SEALION_API_KEY = "<your_sealion_key>"
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-## Frontend setup
+For the current local split setup, run the frontend separately:
 
 ```powershell
 cd frontend
@@ -45,6 +45,10 @@ python -m http.server 5500
 ```
 
 Open `http://127.0.0.1:5500`.
+
+The frontend automatically talks to:
+- `http://127.0.0.1:8000` during local frontend development on port `5500`
+- the same origin when served by the FastAPI app in deployment
 
 ## API summary
 
@@ -62,3 +66,20 @@ From the repo root:
 cd C:\Users\katri\licensed-ai-search-sea-lion
 python -m unittest discover -s tests -v
 ```
+
+## Render deploy
+
+This repo includes `render.yaml` for a single Render web service:
+
+- FastAPI serves both the API and the static frontend
+- Render installs backend dependencies from `backend/requirements.txt`
+- Render starts the app with `uvicorn app:app --host 0.0.0.0 --port $PORT`
+
+To deploy on Render:
+
+1. Create a new Blueprint in Render from this GitHub repo.
+2. Select the generated `licensed-ai-search` web service.
+3. Set `SEALION_API_KEY` in Render as an environment variable.
+4. Deploy.
+
+After deploy, open the Render service URL directly. The frontend and API will share the same domain.

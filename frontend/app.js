@@ -15,7 +15,14 @@ const sourceCountEl = document.getElementById("sourceCount");
 const budgetBarFillEl = document.getElementById("budgetBarFill");
 const budgetPctEl = document.getElementById("budgetPct");
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = (() => {
+  const { hostname, port, protocol } = window.location;
+  if (protocol === "file:") return "http://127.0.0.1:8000";
+  if ((hostname === "127.0.0.1" || hostname === "localhost") && port === "5500") {
+    return "http://127.0.0.1:8000";
+  }
+  return "";
+})();
 const SESSION_BUDGET_TARGET = 0.05;
 
 const state = {

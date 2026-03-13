@@ -1,13 +1,18 @@
 import re
+from pathlib import Path
 from typing import Any, Dict, List, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from sealion_client import SeaLionClient
 
 app = FastAPI(title="Licensed AI Search via SEA LION")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
 app.add_middleware(
     CORSMiddleware,
@@ -221,3 +226,11 @@ def _extract_urls(text: str) -> List[str]:
             seen.add(normalized)
             urls.append(normalized)
     return urls
+
+
+@app.get("/", include_in_schema=False)
+def serve_frontend() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
